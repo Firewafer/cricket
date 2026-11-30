@@ -63,7 +63,6 @@ const lget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==nul
 const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 function pid(){let p=lget('handcricket:pid',null);if(!p){p=Math.random().toString(36).slice(2,10);lset('handcricket:pid',p)}return p}
 function rec(r){
-  if(lget('handcricket:consent',null)!=='yes')return;
   const L=lget('handcricket:log',[]);
   L.push({pid:pid(),mid:S.mid,t:new Date().toISOString(),v:CFG.VER,lvl:S.diff,overs:S.overs,wk:S.wk,...r});
   lset('handcricket:log',L);
@@ -75,8 +74,8 @@ function dl(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='hand_cricket_data_'+pid()+'.csv';a.click();
 }
 function dataBar(){
-  const c=lget('handcricket:consent',null),n=lget('handcricket:log',[]).length;
-  return `<div class="mut" style="margin-top:6px">Data sharing: <b>${c==='yes'?'On':'Off'}</b> <button class="link" onclick="setConsent('${c==='yes'?'no':'yes'}')">${c==='yes'?'Turn off':'Turn on'}</button><br>Your anonymous ID: <b>${pid()}</b>${n?` <button class="link" onclick="dl()">Download my data (CSV)</button>`:''}</div>`;
+  const n=lget('handcricket:log',[]).length;
+  return `<div class="mut" style="margin-top:6px">Data sharing: <b>On</b><br>Your anonymous ID: <b>${pid()}</b>${n?` <button class="link" onclick="dl()">Download my data (CSV)</button>`:''}</div>`;
 }
 /* ---------- AI memory (saved in this browser) ---------- */
 function fresh(){return{v:1,c:{bat:z(),bowl:z()},m1:{},m2:{},cx:{},w:[1,1,1,1,1],n:0,win:0,loss:0,tie:0}}

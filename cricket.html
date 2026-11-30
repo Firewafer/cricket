@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hand Cricket vs AI</title>
+<style>
+:root{--card:#fff;--ink:#14213d;--mut:#5d6b7a;--pitch:#1f5a36;--pitch2:#2f7d4a;--ball:#b3262e;--gold:#c8921a;--sand:#ece5cf;--line:#d5dfcd;--navy:#14213d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,#d4e4cc,#eef3e9 45%);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",sans-serif;display:flex;justify-content:center;padding:16px}
+#app{width:100%;max-width:560px}
+svg.i{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
+.hero{background:linear-gradient(135deg,var(--pitch),var(--pitch2));color:#fff;border-radius:16px;padding:20px;margin-bottom:12px;display:flex;gap:14px;align-items:center}
+.hero svg.i{width:48px;height:48px}
+.hero h1{font:700 27px Georgia,serif;margin:0}.hero p{margin:2px 0 0;opacity:.85;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+h2{font-size:14px;color:var(--mut);margin:0 0 8px;font-weight:600;display:flex;gap:6px;align-items:center}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;color:var(--ink);background:var(--sand);border:2px solid transparent;border-radius:10px;padding:10px 14px;cursor:pointer;transition:transform .08s}
+button:hover{border-color:var(--pitch2)}button:focus-visible{outline:3px solid var(--gold)}button:active{transform:scale(.96)}
+button.on{background:var(--pitch);color:#fff;font-weight:700}
+button.go{width:100%;margin-top:12px;background:var(--ball);color:#fff;font-weight:700;padding:14px;font-size:17px}
+button.link{background:none;color:var(--mut);text-decoration:underline;padding:6px 0}
+.opt{flex:1;text-align:center;padding:16px;font-size:18px;font-weight:700}
+.score-card{background:var(--navy);color:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
+.who{display:flex;align-items:center;gap:8px;font-size:15px;opacity:.9}
+.big{font:700 58px/1.05 Georgia,serif}.sub{opacity:.75;font-size:14px}
+.need{margin-top:10px;font-size:17px}
+.bar{height:10px;background:#3a4a6b;border-radius:6px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--gold)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.tiles.t4{grid-template-columns:repeat(4,1fr);margin:12px 0 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.tile b{display:block;font:700 28px Georgia,serif}.tile span{font-size:13px;font-weight:600;color:var(--mut)}
+.tile small{display:block;font-size:12px;color:var(--mut);line-height:1.3;margin-top:2px}
+.tile.warn b{color:var(--ball)}.tile.good b{color:var(--pitch2)}
+.slots{display:flex;gap:8px}
+.slot{flex:1;max-width:54px;aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font:700 19px Georgia,serif}
+.slot.f{border:0;background:var(--sand)}.slot.w{border:0;background:var(--ball);color:#fff}.slot.b{border:0;background:var(--pitch2);color:#fff}.slot.s{border:0;background:var(--gold);color:#fff}
+.face{display:flex;align-items:stretch;gap:10px;margin-top:14px}
+.pick{flex:1;text-align:center;background:var(--sand);border-radius:12px;padding:8px}
+.pick b{display:block;font:700 42px/1.1 Georgia,serif}.pick span{font-size:13px;color:var(--mut)}
+.verdict{flex:1.2;display:grid;place-items:center;text-align:center;font-weight:700;font-size:20px;border-radius:12px;padding:6px;color:#fff;animation:pop .25s}
+.verdict.out{background:var(--ball)}.verdict.run{background:var(--pitch2)}
+@keyframes pop{from{transform:scale(.85)}to{transform:scale(1)}}
+.nums{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.nums button{font:700 24px Georgia,serif;padding:16px 0;background:#fff;border:2px solid var(--line)}
+.nums button.n4,.nums button.n5{background:var(--pitch2);color:#fff;border-color:var(--pitch2)}
+.nums button.n6{background:var(--gold);color:#fff;border-color:var(--gold)}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.srow b{font:700 22px Georgia,serif}
+.mut{color:var(--mut);font-size:14px}
+.tbar{position:relative;height:30px;background:var(--sand);border-radius:8px;overflow:hidden;margin:4px 0 10px}
+.tbar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--pitch2)}.tbar.late i{background:var(--ball)}
+.tbar b{position:relative;display:block;text-align:center;line-height:30px;font:700 16px Georgia,serif;color:var(--ink);text-shadow:0 0 4px #fff}
+.overend{background:var(--sand);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px}.overend b{font:700 22px Georgia,serif}
+@media(max-width:430px){.big{font-size:46px}.nums{grid-template-columns:repeat(4,1fr)}.tile b{font-size:24px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div id="app"></div>
+<script>
+const app=document.querySelector('#app'),KEY='handcricket:ai-profile:v1';
+const rnd=n=>Math.floor(Math.random()*n),z=()=>Array(7).fill(0),opp=b=>b==='you'?'ai':'you';
+let S=null,SET={overs:2,wk:2,diff:'hard'},P=load();
+
+/* ---------- experiment data collection (anonymous, with consent) ---------- */
+const CFG={VER:'v3'};
+const lget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function pid(){let p=lget('handcricket:pid',null);if(!p){p=Math.random().toString(36).slice(2,10);lset('handcricket:pid',p)}return p}
+function rec(r){
+  if(lget('handcricket:consent',null)!=='yes')return;
+  const L=lget('handcricket:log',[]);
+  L.push({pid:pid(),mid:S.mid,t:new Date().toISOString(),v:CFG.VER,lvl:S.diff,overs:S.overs,wk:S.wk,...r});
+  lset('handcricket:log',L);
+}
+function setConsent(v){lset('handcricket:consent',v);setup()}
+function dl(){
+  const L=lget('handcricket:log',[]),k=[...new Set(L.flatMap(Object.keys))],q=v=>v==null?'':String(v).includes(',')?'"'+v+'"':v;
+  const csv=[k.join(','),...L.map(r=>k.map(c=>q(r[c])).join(','))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='hand_cricket_data_'+pid()+'.csv';a.click();
+}
+function dataBar(){
+  const c=lget('handcricket:consent',null),n=lget('handcricket:log',[]).length;
+  return `<div class="mut" style="margin-top:6px">Data sharing: <b>${c==='yes'?'On':'Off'}</b> <button class="link" onclick="setConsent('${c==='yes'?'no':'yes'}')">${c==='yes'?'Turn off':'Turn on'}</button><br>Your anonymous ID: <b>${pid()}</b>${n?` <button class="link" onclick="dl()">Download my data (CSV)</button>`:''}</div>`;
+}
+/* ---------- AI memory (saved in this browser) ---------- */
+function fresh(){return{v:1,c:{bat:z(),bowl:z()},m1:{},m2:{},cx:{},w:[1,1,1,1,1],n:0,win:0,loss:0,tie:0}}
+function load(){try{const p=JSON.parse(localStorage.getItem(KEY));if(p&&p.v===1){if(!p.w||p.w.length<5)p.w=[1,1,1,1,1];return p}}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+function decay(){const d=a=>a.forEach((v,i)=>a[i]=v*.95);d(P.c.bat);d(P.c.bowl);for(const t of[P.m1,P.m2,P.cx])for(const k in t)d(t[k])}
+function resetAI(){if(confirm('Erase everything the AI has learned about you?')){P=fresh();save();setup()}}
+
+/* ---------- predictors: frequency, order-1, order-2, situation ---------- */
+const PR={bat:[.05,.15,.13,.15,.2,.1,.22],bowl:[.07,.15,.13,.15,.18,.12,.2]};   // typical human habits to start from
+const dist=(a,r)=>{const K=4,s=a.reduce((x,y)=>x+y,0)+K;return a.map((v,i)=>(v+PR[r][i]*K)/s)};
+function preds(r,h,cx){
+  const base=dist(P.c[r],r),l1=h[h.length-1],l2=h[h.length-2];
+  const g=(tb,k,K)=>{const a=tb[k]||z(),s=a.reduce((x,y)=>x+y,0)+K;return a.map((v,i)=>(v+base[i]*K)/s)};
+  const rc=h.slice(-8),rec=base.map((b,i)=>(rc.filter(x=>x===i).length+b*2)/(rc.length+2));
+  return[base,
+    l1===undefined?base:g(P.m1,r+l1,3),
+    l2===undefined?base:g(P.m2,r+l2+','+l1,3),
+    g(P.cx,r+cx,3),rec];
+}
+function learn(r,h,cx,u){
+  const l1=h[h.length-1],l2=h[h.length-2],inc=(t,k)=>{(t[k]=t[k]||z())[u]++};
+  P.c[r][u]++;if(l1!==undefined)inc(P.m1,r+l1);if(l2!==undefined)inc(P.m2,r+l2+','+l1);inc(P.cx,r+cx);
+}
+function ctxKey(I){
+  const need=I.target==null?0:(I.target-I.runs)/Math.max(1,I.max-I.balls);
+  return(I.log[I.log.length-1]==='W'?1:0)+''+(I.balls%6===5?1:0)+(I.target==null?0:need>3?2:1);
+}
+/* r = what the USER is doing: 'bat' (AI bowls, tries to match) or 'bowl' (AI bats, tries to dodge) */
+function mixq(pr){
+  if(S.diff!=='hard')return pr[0];
+  const sw=P.w.reduce((x,y)=>x+y);return pr[0].map((_,i)=>pr.reduce((a,p,j)=>a+p[i]*P.w[j],0)/sw);
+}
+function aiPick(r,pr,I){
+  const d=S.diff;if(d==='easy')return rnd(7);
+  const q=mixq(pr),hard=d==='hard',wl=I.wk-I.wkts;let s;
+  if(r==='bat')s=q.map(v=>Math.pow(v,hard?3:1));
+  else{
+    const rr=I.target!=null?(I.target-I.runs)/Math.max(1,I.max-I.balls)*6:0;
+    let W=wl===1?12:6;if(rr>6)W/=2;            // a wicket costs less when the AI must chase fast
+    s=q.map((v,x)=>Math.exp((x*(1-v)-W*v)/(hard?2:3)));
+  }
+  const t=s.reduce((a,b)=>a+b),e=hard?.06:.25;let x=Math.random();
+  for(let i=0;i<7;i++){const p=(1-e)*s[i]/t+e/7;if((x-=p)<0)return i}
+  return 6;
+}
+
+/* ---------- screens ---------- */
+const IC={
+ ball:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/>',
+ bat:'<rect x="9" y="1.5" width="6" height="13" rx="2" transform="rotate(40 12 8)"/><path d="M7.8 13L3.5 19"/>',
+ trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2-1.2.6-2 2-2 3.8M14 14.7V17c0 .6.5 1 1 1.2 1.2.6 2 2 2 3.8M18 2H6v7a6 6 0 0 0 12 0V2z"/>',
+ cpu:'<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ flag:'<path d="M4 22V4"/><path d="M4 4h14l-3 4 3 4H4"/>',
+ gauge:'<path d="M12 14l4-4"/><path d="M3.3 18a10 10 0 1 1 17.4 0"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+ coin:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/>',
+ wicket:'<path d="M7 4v17M12 4v17M17 4v17M5.5 3h13"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+const ico=(n,x='')=>`<svg class="i" viewBox="0 0 24 24" ${x}>${IC[n]}</svg>`;
+const nm=b=>b==='you'?'You':'The AI',LV={easy:'Easy',med:'Medium',hard:'Hard'};
+const ov=b=>Math.floor(b/6)+'.'+b%6,s=n=>n==1?'':'s';
+function setup(){
+  S=null;
+  const opt=(k,arr)=>`<div class="row">${arr.map(v=>`<button class="opt ${SET[k]==v?'on':''}" onclick="pick('${k}','${v}')">${LV[v]||v}</button>`).join('')}</div>`;
+  const dsc={easy:'Picks at random.',med:'Learns how often you pick each number.',hard:'Learns your patterns, habits and pressure moments.'};
+  app.innerHTML=`<div class="hero">${ico('ball')}<div><h1>Hand Cricket vs AI</h1><p>The AI studies how you play. Can you beat it?</p></div></div>
+  <div class="card"><h2>${ico('ball')} Overs</h2>${opt('overs',[1,2,3])}
+  <h2 style="margin-top:14px">${ico('wicket')} Wickets</h2>${opt('wk',[1,2,3])}
+  <h2 style="margin-top:14px">${ico('cpu')} AI level</h2>${opt('diff',['easy','med','hard'])}
+  <div class="mut" style="margin-top:6px">${dsc[SET.diff]}</div>
+  <button class="go" onclick="startGame()">Start match</button></div>
+  <div class="card"><h2>${ico('trophy')} Your record against the AI</h2>
+  <div class="tiles t4"><div class="tile"><span>Played</span><b>${P.n}</b></div><div class="tile good"><span>Won</span><b>${P.win}</b></div><div class="tile warn"><span>Lost</span><b>${P.loss}</b></div><div class="tile"><span>Tied</span><b>${P.tie}</b></div></div>
+  ${P.pn?`<div class="mut" style="margin:10px 0">Over all matches, the AI's top guess matched your number ${Math.round(P.ph/P.pn*100)}% of the time (${P.pn} balls). Chance is 14%.</div>`:''}<button class="link" onclick="resetAI()">Reset AI memory</button>${dataBar()}</div>`;
+}
+function pick(k,v){SET[k]=k==='diff'?v:+v;setup()}
+function startGame(){
+  S={overs:SET.overs,wk:SET.wk,diff:SET.diff,h:{bat:[],bowl:[]},tot:{you:{r:0,b:0},ai:{r:0,b:0}},res:[],mid:Math.random().toString(36).slice(2,9),rep:{bat:{n:0,hit:0,p:0},bowl:{n:0,hit:0,p:0}},I:null,f:null};
+  decay();save();
+  app.innerHTML=`<div class="card"><h2>${ico('coin')} Toss</h2><p style="margin:0 0 12px">Call the coin. The winner chooses to bat or bowl.</p>
+  <div class="row"><button class="opt" onclick="toss('Heads')">Heads</button><button class="opt" onclick="toss('Tails')">Tails</button></div></div>`;
+}
+function toss(c){
+  const f=rnd(2)?'Heads':'Tails',h=`The coin shows <b>${f}</b>. `;
+  if(c===f)app.innerHTML=`<div class="card"><h2>${ico('coin')} Toss</h2>${h}You won the toss. Choose:<div class="row" style="margin-top:12px">
+  <button class="opt" onclick="go(true)">${ico('bat')} Bat first</button><button class="opt" onclick="go(false)">${ico('ball')} Bowl first</button></div></div>`;
+  else{const ab=rnd(2);app.innerHTML=`<div class="card"><h2>${ico('coin')} Toss</h2>${h}The AI won the toss and chose to <b>${ab?'bat':'bowl'}</b>.
+  <button class="go" onclick="go(${!ab})">Start innings</button></div>`}
+}
+function go(youBat){startInn(youBat?'you':'ai',false,null)}
+function startInn(bat,so,target){
+  S.I={bat,so,target,max:so?6:S.overs*6,wk:so?1:S.wk,runs:0,wkts:0,balls:0,log:[],last:null};view();
+}
+const isDone=I=>I.balls>=I.max||I.wkts>=I.wk||(I.target!=null&&I.runs>=I.target);
+const ovl=n=>`${Math.floor(n/6)} over${s(Math.floor(n/6))} + ${n%6} ball${s(n%6)}`;
+function view0(){S.t0=Date.now();
+  const I=S.I,b=I.bat==='you',left=I.max-I.balls,L=I.last,wl=I.wk-I.wkts,done=isDone(I),ch=I.target!=null;
+  const crr=I.balls?I.runs/I.balls*6:0,need=ch?Math.max(I.target-I.runs,0):0,rrr=left?need/left*6:0;
+  const st=I.balls?Math.floor((I.balls-1)/6)*6:0,cur=I.log.slice(st,st+6);
+  const tile=(ic,t,v,h,c='')=>`<div class="tile ${c}"><span>${ico(ic)} ${t}</span><b>${v}</b><small>${h}</small></div>`;
+  const tiles=ch
+    ?tile('gauge','Current run rate',crr.toFixed(2),'runs per over so far')
+     +tile('target','Required run rate',rrr.toFixed(2),'runs per over needed from now',I.balls?(rrr>crr?'warn':'good'):'')
+     +tile('clock','Balls left',left,ovl(left))
+    :tile('gauge','Current run rate',crr.toFixed(2),I.balls?`At this pace: about ${Math.round(crr*I.max/6)} runs`:'runs per over so far')
+     +tile('clock','Balls left',left,ovl(left))
+     +tile('wicket','Wickets left',wl,`out of ${I.wk}`);
+  const slot=i=>{const x=cur[i];return x===undefined?'<div class="slot"></div>':`<div class="slot ${x==='W'?'w':x==4||x==5?'b':x==6?'s':'f'}">${x}</div>`};
+  app.innerHTML=`<div class="score-card"><div class="who">${ico(b?'bat':'ball')} ${I.so?'Super over. ':''}${ch?'Second innings':'First innings'}: you are ${b?'batting':'bowling'}</div>
+  <div class="big">${I.runs}/${I.wkts}</div><div class="sub">${ov(I.balls)} of ${I.max/6} overs. ${wl} wicket${s(wl)} left.</div>
+  ${ch?`<div class="need">${ico('target')} Need <b>${need}</b> run${s(need)} from <b>${left}</b> ball${s(left)} (target ${I.target})</div><div class="bar"><i style="width:${Math.min(100,I.runs/I.target*100)}%"></i></div>`:''}</div>
+  <div class="tiles">${tiles}</div>
+  <div class="card"><h2>${ico('ball')} Over ${Math.floor(st/6)+1}</h2><div class="slots">${[0,1,2,3,4,5].map(slot).join('')}</div>
+  ${L?`<div class="face"><div class="pick"><span>You</span><b>${L.u===null?'-':L.u}</b></div><div class="verdict ${L.out||L.u===null?'out':'run'}">${L.out?'OUT!':L.u===null?'Too slow! '+(L.run?'+'+L.run:'no run'):'+'+L.run+' run'+s(L.run)}</div><div class="pick"><span>AI</span><b>${L.a}</b></div></div>`:`<div class="mut" style="margin-top:12px">Pick a number for the first ball.</div>`}</div>
+  <div class="card">${done?`<h2>${ico('flag')} Innings over: ${I.wkts>=I.wk?'all out':ch&&I.runs>=I.target?'target reached':'all overs finished'}</h2><button class="go" style="margin:0" onclick="next()">Continue</button>`
+  :I.brk?`${brk(I)}`:`<h2>${ico(b?'bat':'ball')} ${b?"Pick a number different from the AI's to score. Same number = out.":"Match the AI's number to get it out. Different number = it scores."}</h2>
+  <div class="tbar"><i id="tb"></i><b id="tl">5s</b></div><div class="nums">${[0,1,2,3,4,5,6].map(n=>`<button class="n${n}" onclick="play(${n})">${n}</button>`).join('')}</div><div class="mut" style="margin-top:8px">Tip: press 0-6 on your keyboard. If 5 seconds pass, the ball is lost.</div>`}</div>`;
+}
+function brk(I){
+  const l=I.log.slice(-6),ro=l.reduce((a,x)=>a+(typeof x==='number'?x:0),0),wo=l.filter(x=>x==='W').length,n=I.balls/6;
+  return `<h2>${ico('flag')} End of over ${n}</h2><div class="overend"><b>${ro} run${s(ro)}, ${wo} wicket${s(wo)}</b><span>Score ${I.runs}/${I.wkts} after ${n} over${s(n)}${I.target!=null?`. Need ${Math.max(I.target-I.runs,0)} from ${I.max-I.balls} balls`:''}</span></div>
+  <button class="go" style="margin:8px 0 0" onclick="resume()">Start over ${n+1}</button><div class="mut" style="margin-top:8px">Press Enter to continue. The 5 second timer starts with the next ball.</div>`;
+}
+function resume(){if(S&&S.I){S.I.brk=false;view()}}
+const TL=5000;let TM=null;
+function tstop(){if(TM){clearInterval(TM);TM=null}}
+function tstart(){
+  tstop();const t0=Date.now();S.t0=t0;
+  TM=setInterval(()=>{
+    const l=TL-(Date.now()-t0),b=document.getElementById('tb'),x=document.getElementById('tl');
+    if(!b||!S||!S.I){tstop();return}
+    b.style.width=Math.max(0,l/TL*100)+'%';x.textContent=Math.max(0,Math.ceil(l/1000))+'s';b.parentNode.classList.toggle('late',l<2000);
+    if(l<=0){tstop();play(null)}
+  },100);
+}
+function view(){tstop();view0();if(!isDone(S.I)&&!S.I.brk)tstart()}
+onkeydown=e=>{if(!S||!S.I)return;if(/^[0-6]$/.test(e.key)&&!isDone(S.I)&&!S.I.brk)play(+e.key);else if(e.key==='Enter'){if(S.I.brk)resume();else if(isDone(S.I))next()}};
+
+/* ---------- one ball ---------- */
+function play(u){tstop();const to=u===null;
+  const I=S.I,r=I.bat==='you'?'bat':'bowl',h=S.h[r],cx=ctxKey(I),pr=preds(r,h,cx);
+  const a=aiPick(r,pr,I),q=mixq(pr),top=q.indexOf(Math.max(...q)),R=S.rep[r];if(!to){R.n++;R.hit+=top===u?1:0;R.p+=q[u];P.pn=(P.pn||0)+1;P.ph=(P.ph||0)+(top===u?1:0)}                       // AI chooses before using your current number
+  if(!to)P.w=P.w.map((w,j)=>Math.max(.1,w*pr[j][u]*7));const sw=P.w.reduce((x,y)=>x+y);P.w=P.w.map(w=>w*5/sw);
+  if(!to){learn(r,h,cx,u);h.push(u)}
+  const out=!to&&u===a,run=out?0:(I.bat==='you'?(to?0:u):a);
+  rec({type:'ball',mn:P.n,inn:S.res.length+1,so:I.so?1:0,role:r,ball:I.balls+1,u,a,to:to?1:0,out:out?1:0,run,sc:I.runs,wl:I.wkts,tgt:I.target,left:I.max-I.balls,rt:Date.now()-S.t0,top,conf:+q[top].toFixed(3),pu:to?null:+q[u].toFixed(3)});
+  I.balls++;if(out)I.wkts++;I.runs+=run;I.log.push(out?'W':(to&&!run?'T':run));I.last={u,a,out,run};if(I.balls%6===0&&!isDone(I))I.brk=true;
+  S.tot[I.bat].r+=run;S.tot[I.bat].b++;
+  save();view();
+}
+function next(){
+  const I=S.I;S.res.push(I);
+  if(I.target==null){S.f=I;return startInn(opp(I.bat),I.so,I.runs+1)}
+  const f=S.f;let w=null,rr='',msg='';
+  if(I.runs>=I.target){w=I.bat;msg=nm(I.bat)+' chased it down with '+(I.max-I.balls)+' ball'+s(I.max-I.balls)+' to spare'}
+  else if(I.runs<f.runs){w=f.bat;msg=nm(f.bat)+' won by '+(f.runs-I.runs)+' run'+s(f.runs-I.runs)}
+  else if(!I.so)return startInn(I.bat,true,null);      // tied: super over, chaser bats first
+  else{                                                  // super over tied: run rate of whole game
+    const ra=x=>S.tot[x].r/Math.max(1,S.tot[x].b)*6,y=ra('you'),a=ra('ai');
+    rr=`<div class="mut">Tiebreak by run rate over the whole game: you ${y.toFixed(2)}, AI ${a.toFixed(2)}</div>`;
+    w=Math.abs(y-a)<1e-9?'tie':y>a?'you':'ai';msg=w==='tie'?'Scores and run rate are level':nm(w)+' won on run rate';
+  }
+  finish(w,rr,msg);
+}
+function report(){
+  const A=S.rep,n=A.bat.n+A.bowl.n;if(!n)return'';
+  const pct=Math.round((A.bat.hit+A.bowl.hit)/n*100),avg=Math.round((A.bat.p+A.bowl.p)/n*100);
+  const row=(k,l)=>A[k].n?`<div class="srow"><span>${l}</span><span class="mut">${A[k].n} balls</span><b>${Math.round(A[k].hit/A[k].n*100)}%</b></div>`:'';
+  const c=z();[...S.h.bat,...S.h.bowl].forEach(x=>c[x]++);const fav=c.indexOf(Math.max(...c));
+  const v=pct>=25?'The AI has read your habits.':pct>=18?'The AI is starting to learn you.':'The AI could not read you this match.';
+  return `<div class="card"><h2>${ico('cpu')} AI report</h2><div class="mut" style="margin-bottom:6px">How often the AI's top guess matched your number. Pure guessing gets 14%.</div>
+  ${row('bat','When you batted')}${row('bowl','When you bowled')}
+  <div class="srow"><span>Overall</span><span class="mut">${n} balls</span><b>${pct}%</b></div>
+  <p style="margin:10px 0 0">${v} It gave your real number an average ${avg}% chance. Your favorite number was <b>${fav}</b> (${c[fav]} of ${n} picks).${S.diff==='easy'?' Easy level guesses at random, so this is for information only.':''}</p></div>`;
+}
+function finish(w,rr,msg){
+  P.n++;w==='you'?P.win++:w==='ai'?P.loss++:P.tie++;save();
+  rec({type:'match',res:w,hits:S.rep.bat.hit+S.rep.bowl.hit,n:S.rep.bat.n+S.rep.bowl.n});
+  const rows=S.res.map(i=>`<div class="srow"><span>${ico(i.bat==='you'?'user':'cpu')} ${i.so?'Super over: ':''}${nm(i.bat)}</span><b>${i.runs}/${i.wkts}</b><span class="mut">${ov(i.balls)} overs</span></div>`).join('');
+  S.I=null;
+  app.innerHTML=`<div class="score-card" style="text-align:center"><div style="color:var(--gold)">${ico(w==='you'?'trophy':w==='ai'?'cpu':'flag','style="width:60px;height:60px"')}</div>
+  <div class="big" style="font-size:36px">${w==='you'?'You win!':w==='ai'?'The AI wins':'Match tied'}</div><div class="sub">${msg}</div></div>
+  <div class="card">${rows}${rr}</div>${report()}
+  <div class="row"><button class="opt" onclick="startGame()">Play again</button><button class="opt" onclick="setup()">Change settings</button></div>`;
+}
+setup();
+</script></body></html>
